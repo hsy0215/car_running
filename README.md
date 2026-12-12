@@ -2,7 +2,17 @@
 
 本车使用五路向下循迹探头、前向 HC-SR04 超声波和 OLED，可先调试任务 1～3。任务 4～7 使用 OpenMV Cam H7 Plus（OV5640 彩色镜头）读牌，STM32 接收结果并控制车轮。相机脚本、字符模板与四份已开启视觉的 STM32 固件都在工程包内。[下载完整工程包](https://github.com/hsy0215/car_running/raw/refs/heads/main/GeekCar_Keil5.zip) · [相机安装与联调指南](OpenMV/README.md)
 
-### 题目对识牌的要求
+## OpenMV 首次联调（任务 4，车轮静止）
+
+1. **给 OpenMV 装程序。** 将 OpenMV Cam H7 Plus 的固件设为 **v5.0.1**。把工程包 `OpenMV` 目录里的 `main.py`、`camera_config.py`、`recognizer.py`、`reference_templates.py` 四个文件复制到相机启动盘根目录，保留默认的 `MODE = "AUTO"`，然后复位相机。
+2. **断电接线。** OpenMV 的 **P4（TX）接 STM32 的 PA10（RX）**，STM32 的 **PA9（TX）接 OpenMV 的 P5（RX）**，两板 **GND 共地**。[OpenMV 官方引脚表](https://docs.openmv.io/v5.0.1/openmvcam/quickref/openmv-cam-h7-plus.html)
+3. **验证静止读牌。** 给 STM32 烧录工程包中的 `VisionHex/GeekCar-vision-task4.hex`。待小车进入 `READ CARD`，把测试牌第一页的 **7** 放到镜头前。预期 OpenMV 预览显示 `S 7`，随后小车 OLED 显示 `7`，车轮全程保持静止。[四页测试字牌](OpenMV/TestCards.pdf)
+
+**已验证的范围。** 随包的四张测试牌使用初始字模通过了桌面图像测试。使用模拟补采样本后，图像识别、串口发帧和 STM32 解码的完整流程通过了 **60 种合法结果组合**。
+
+**装车后要确认的部分。** 目前尚未用实体摄像头跑车。试跑时重点观察小车经过 **AB 中点**的画面，确认镜头能连续几帧拍清完整牌面。如果实物字体或现场光照与测试条件差异较大，可在板上补采字形样本、调整颜色阈值，再用同一路段复测。[相机采样与调参指南](OpenMV/README.md)
+
+## 题目对识牌的要求
 
 赛题允许自选传感器。第 2 页第（4）项明确写了“用小车上的视觉模块识别”，裁判可以随机换上 0～9 或 A～E 的字符牌。第（5）～（7）项要求在经过 AB 时识别场外侧随机牌面，第 3 页的测试方法还要求识别结果和最终动作都与牌面一致。题目没有指定视觉模块的品牌或型号。
 
